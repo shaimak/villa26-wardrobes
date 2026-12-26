@@ -64,7 +64,7 @@ async function shapes(id) {
 }
 async function lightmap(u) { const t = await tl.loadAsync(url(u)).catch(() => null); if (t) { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.channel = 1; t.anisotropy = 2; t.minFilter = THREE.LinearMipmapLinearFilter; } return t; }
 async function load(area, k, keep) {
-  const my = ++token, id = `${area}-${k}`, bar = $('thin'), P = f => { bar.style.opacity = 1; bar.style.transform = `scaleX(${f})`; }; P(.12); ui(area, k); history.replaceState(null, '', '#' + id);
+  const my = ++token, id = `${area}-${k}`, bar = $('thin'), P = f => { bar.style.opacity = 1; bar.style.transform = `scaleX(${f})`; }; P(.12); ui(area, k); if (!now) $('first').style.backgroundImage = `url(${url(`data/${id}.webp`)})`; history.replaceState(null, '', '#' + id);
   const [[h, b, o0], l0, l1] = await Promise.all([shapes(id).then(r => (P(.5), r)), lightmap(`data/${id}-out.webp`), lightmap(`data/${id}-in.webp`)]); if (my !== token) return; P(.75);
   const G = new THREE.Group(), D = {}, list = [], mir = [];
   for (const [n, q] of Object.entries(h.hinge)) { const g = new THREE.Group(); g.position.set(q.at[0], 0, q.at[1]); D[n] = { g, ...q, now: 0, want: 0 }; G.add(g); }
@@ -81,9 +81,9 @@ async function load(area, k, keep) {
   mirrors = []; const flat = [];                                               // mirrors that lie in one plane share a picture
   for (const m of mir) { m.updateWorldMatrix(true, false); const g = m.geometry, n = V().fromBufferAttribute(g.attributes.normal, 0).normalize(), p = V().fromBufferAttribute(g.attributes.position, 0).applyMatrix4(m.matrixWorld); g.computeBoundingBox(); const s = g.boundingBox.getSize(V()), a = Math.max(s.x, s.z) * s.y; let f = flat.find(q => q.n.dot(n) > .999 && Math.abs(q.p.clone().sub(p).dot(n)) < .012); if (!f) flat.push(f = { n, p, a: 0, m: [] }); f.a += a; f.m.push(m); m.userData.plain = m.material; }
   flat.sort((a, c) => c.a - a).slice(0, small ? 1 : 2).forEach(f => { if (f.a < .35) return; const t = rt(small ? 768 : 1280), k = new THREE.Matrix4(); f.t = t; f.k = k; f.live = f.m.map(m => mirrorMat(t, k, MATS[m.userData.m].c[0])); mirrors.push(f); });
-  const old = now; now = { G, h, area, k, id, lm: [l0, l1] }; if (!old || old.area !== area) view(h.views[0], true); else if (!keep) { const v = h.views.find(q => q.n === curView) || h.views[0]; view(v, true); }
+  const old = now; now = { G, h, area, k, id, lm: [l0, l1] }; if (!old || old.area !== area) view(first(h), true); else if (!keep) { const v = h.views.find(q => q.n === curView) || h.views[0]; view(v, true); }
   U.lmGain.value = l0 ? 1 : 0; if (!l0) { for (const m of meshes) if (m.material.isMeshStandardMaterial) m.material.envMapIntensity = 1; }
-  probe(); views(); P(1); bar.style.opacity = 0; opened(); dirty = 3; window.READY = id;
+  probe(); views(); P(1); bar.style.opacity = 0; opened(); dirty = 3; window.READY = id; const f = $('first'); if (f) { f.style.opacity = 0; setTimeout(() => f.remove(), 500); }
 }
 const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cube = new THREE.CubeCamera(.05, 30, cubeRT), pm = new THREE.PMREMGenerator(R); let envT = null;
 function probe() {                                                              // the room seen from its middle becomes the reflection; twice, so brass shows brass
@@ -99,11 +99,12 @@ function view(v, snap) {
   const g = { p: q, y: yaw + dy, t: p, f: tall && v.pf || v.f || 60 }; if (snap) { pos.copy(q); yaw = g.y; pitch = p; fov = g.f; fly = null; } else fly = { a: { p: pos.clone(), y: yaw, t: pitch, f: fov }, b: g, s: performance.now() };
   if (v.open) swing(v.open, true); [...$('views').children].forEach(b => b.setAttribute('aria-pressed', b.textContent === v.n)); dirty = 3;
 }
+const first = h => h.views[cam.aspect < .95 && ['passage', 'child', 'guest'].includes(h.area) ? 1 : 0];      // on a phone a wide wall looks better from inside the room
 function cut(all) { const c = cam.position, C = now.h.cut || {}; for (const m of meshes) { const q = C[m.userData.side]; const w = m.userData.k; if (w && (w === 'ajar') !== (doors[m.userData.part].now > .01)) { m.visible = false; continue; } m.visible = all || !q || (q[2] > 0 ? [c.x, c.z][q[0]] < q[1] : [c.x, c.z][q[0]] > q[1]); } }
 const clash = () => now.h.clash || [];
 function swing(box, on) { for (const n in doors) if (doors[n].box === box) doors[n].want = on ? 1 : 0; if (on) for (const [a, b] of clash()) { if (a === box) swing(b, false); if (b === box) swing(a, false); } opened(); dirty = 3; }
 const isOpen = box => Object.values(doors).some(d => d.box === box && d.want), opened = () => { const any = Object.values(doors).some(d => d.want); $('open').textContent = any ? 'Close the doors' : 'Open a wardrobe'; $('open').setAttribute('aria-pressed', any); };
-$('open').onclick = () => { const o = Object.values(doors).filter(d => d.want); if (o.length) { new Set(o.map(d => d.box)).forEach(b => swing(b, false)); const v = now.h.views.find(q => q.n === curView); if (v?.open) view(now.h.views[0]); } else view(now.h.views.find(v => v.open)); };
+$('open').onclick = () => { const o = Object.values(doors).filter(d => d.want); if (o.length) { new Set(o.map(d => d.box)).forEach(b => swing(b, false)); const v = now.h.views.find(q => q.n === curView); if (v?.open) view(first(now.h)); } else view(now.h.views.find(v => v.open)); };
 const ray = new THREE.Raycaster(); function tap(x, y) { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), cam); const h = ray.intersectObjects(meshes.filter(m => m.visible), false).find(q => q.object.material.side !== THREE.BackSide); if (!h) return; const e = h.object.userData; let box = e.part && doors[e.part].box; if (!box && e.set === 'in') { let best = 9; for (const [n, q] of Object.entries(now.h.boxes)) { const d = Math.hypot(h.point.x - q.c[0], h.point.z - q.c[1]); if (d < best && d < 1.1) { best = d; box = n; } } } if (box) swing(box, !isOpen(box)); }
 const pts = new Map(); let moved = 0, pinch = 0;
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); moved = pts.size > 1 ? 99 : 0; pinch = 0; document.body.classList.add('drag'); $('hint').style.opacity = 0; });

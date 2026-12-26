@@ -8,6 +8,7 @@
 *{box-sizing:border-box;min-width:0;margin:0}html,body{height:100%}body{overflow:hidden;background:var(--paper);color:var(--ink);font:400 16px/1.42 Hanken,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid var(--door);outline-offset:2px}a{color:inherit}[hidden]{display:none!important}
 #stage{position:fixed;inset:0 var(--w) 0 0;background:#d9d3c9;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}.drag canvas{cursor:grabbing}
+#first{position:absolute;inset:-12px;background:#d9d3c9 center/cover;filter:blur(7px);transition:opacity .45s;pointer-events:none}
 #thin{position:absolute;left:0;right:0;top:0;height:3px;background:var(--door);transform-origin:0 0;transform:scaleX(0);transition:opacity .3s}
 #tag{position:absolute;left:24px;top:22px;background:var(--paper);padding:8px 14px;pointer-events:none}#tag b{display:block;font-weight:300;font-size:30px;letter-spacing:-.03em;line-height:1.1}#tag span{color:var(--mute);font-size:15px}
 #ctl{position:absolute;left:24px;bottom:calc(24px + var(--b));display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 48px)}#ctl>div{display:flex;background:var(--paper);padding:0 6px}#ctl button{padding:0 13px;min-height:48px;white-space:nowrap}#ctl button:hover{background:#e2e6e6}#ctl [aria-pressed=true]{color:var(--door);font-weight:500}#open{background:var(--door)!important;color:#fff!important;font-weight:500;padding:0 20px!important}#open:hover{background:#a23512!important}
@@ -25,9 +26,9 @@ h1,h1+p,#side>h2{display:none}#areas{display:flex;overflow-x:auto;margin:0;paddi
 #tag{left:12px;top:12px;padding:5px 10px}#tag b{font-size:17px;font-weight:500;letter-spacing:0}#tag span{font-size:13px}#ctl{left:10px;right:10px;bottom:10px;max-width:none;flex-wrap:nowrap;gap:6px}#views button{flex:none}#views{overflow-x:auto;scrollbar-width:none;flex:1}#ctl button{padding:0 9px;min-height:44px;font-size:14px}#open{padding:0 12px!important;flex:none}#hint{top:auto;bottom:64px;right:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<div id="stage"><canvas id="c" tabindex="0" aria-label="3D view of the wardrobe. Drag to look around, scroll or pinch to move, tap a door to open it."></canvas><div id="thin"></div><div id="tag"><b id="name"></b><span id="where"></span></div><p id="hint">Drag to look around. Tap a door to open it.</p>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="3D view of the wardrobe. Drag to look around, scroll or pinch to move, tap a door to open it."></canvas><div id="first"></div><div id="thin"></div><div id="tag"><b id="name"></b><span id="where"></span></div><p id="hint">Drag to look around. Tap a door to open it.</p>
 <div id="ctl"><button type="button" id="open" aria-pressed="false">Open a wardrobe</button><div id="views" role="group" aria-label="Views"></div></div></div>
 <main id="side"><h1>Wardrobes</h1><p>Villa 26, design options</p><div id="areas" role="group" aria-label="Rooms"></div><h2>Choose a design</h2><div id="opts" role="group" aria-label="Designs"></div><button type="button" id="more" aria-expanded="false">Laminates, handles and inside</button><section id="text" aria-live="polite"></section></main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
-<script type="module" src="app.js?2612270048"></script>
+<script type="module" src="app.js?2612270051"></script>
 </body></html>
