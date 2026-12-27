@@ -1,3 +1,3 @@
 # Villa 26 wardrobes
 
-Wardrobe designs for one house, five rooms with six designs each. All shapes, patterns and light are made for this page.
+The page has moved to https://shaimakreddy.com/villa26/wardrobes/ (folder wardrobes/ of the villa26 repo). This repo only sends visitors there, keeping the #design part of the address.
